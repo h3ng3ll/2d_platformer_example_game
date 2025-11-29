@@ -4,15 +4,31 @@ public class Controls : MonoBehaviour
 {
     public bool moveRight = false;
     public bool moveLeft = false;
-
+    public bool jump = false;
 
     public Rigidbody2D rb;
     public float movespeed;
     public float jumpHeight;
 
+
+    public Transform groundCheck;
+    public float groundCheckRadius;
+    public LayerMask groundMask;
+    private bool onGround;
+
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+    }
+
+    private void FixedUpdate()
+    {
+        onGround = Physics2D.OverlapCircle(
+            groundCheck.position,
+            groundCheckRadius,
+            groundMask
+        );
     }
 
     void Update()
@@ -47,13 +63,23 @@ public class Controls : MonoBehaviour
                 -movespeed, rb.linearVelocity.y
             );
         }
+
+        Jump();
     }
+
 
     void Jump()
     {
-        rb.velocity = new Vector2(
-            rb.velocity.x,
-            jumpHeight
-        );
+        bool canJump = (Input.GetKey(KeyCode.Space) || jump) &&
+                       onGround;
+
+        if (canJump)
+        {
+            rb.linearVelocity = new Vector2(
+                rb.linearVelocity.x,
+                jumpHeight
+            );
+            jump = false;
+        }
     }
 }
