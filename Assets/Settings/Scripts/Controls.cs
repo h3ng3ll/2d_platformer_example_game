@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Controls : MonoBehaviour
 {
+    public int apples = 0;
+
     public bool moveRight = false;
     public bool moveLeft = false;
     public bool jump = false;
@@ -16,10 +18,12 @@ public class Controls : MonoBehaviour
     public LayerMask groundMask;
     private bool onGround;
 
+    private Animator animator;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
     }
 
     private void FixedUpdate()
@@ -31,9 +35,21 @@ public class Controls : MonoBehaviour
         );
     }
 
+
+
     void Update()
     {
-        if (Input.GetKey(KeyCode.LeftArrow))
+        animator.SetBool(
+            "onTheGround",
+            onGround
+        );
+        animator.SetBool(
+            "moving",
+            Input.GetKey(KeyCode.LeftArrow) || moveLeft ||
+            Input.GetKey(KeyCode.RightArrow) || moveRight
+        );
+        
+        if (Input.GetKey(KeyCode.LeftArrow) || moveLeft)
         {
             rb.linearVelocity = new Vector2(
                 -movespeed,
@@ -41,26 +57,11 @@ public class Controls : MonoBehaviour
             );
         }
 
-        if (Input.GetKey(KeyCode.RightArrow))
+        if (Input.GetKey(KeyCode.RightArrow) || moveRight)
         {
             rb.linearVelocity = new Vector2(
                 movespeed,
                 rb.linearVelocity.y
-            );
-        }
-
-
-        if (moveRight)
-        {
-            rb.linearVelocity = new Vector2(
-                movespeed, rb.linearVelocity.y
-            );
-        }
-
-        if (moveLeft)
-        {
-            rb.linearVelocity = new Vector2(
-                -movespeed, rb.linearVelocity.y
             );
         }
 
@@ -70,9 +71,16 @@ public class Controls : MonoBehaviour
 
     void Jump()
     {
+ 
         bool canJump = (Input.GetKey(KeyCode.Space) || jump) &&
                        onGround;
-
+        
+        // show jumping when press btn of some keys , and 
+        /// show state till it falling
+        animator.SetBool(
+            "jumping",
+            (Input.GetKey(KeyCode.Space) || jump) && !onGround
+        );
         if (canJump)
         {
             rb.linearVelocity = new Vector2(
